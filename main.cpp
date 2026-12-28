@@ -2,5 +2,7 @@
 
 int main(){
     OrderSimulator ods1 , ods2;
-    ods2.reading_data();
+    ods2.create_order();
+    ods2.create_order();
+    ods2.display();
 }

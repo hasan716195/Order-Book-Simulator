@@ -4,6 +4,7 @@
 #include <vector>
 #include <string>
 #include <ctime>
+#include <algorithm>
 
 struct Order{ 
         std::string ordertype; 
@@ -12,6 +13,7 @@ struct Order{
         std::time_t timestamp; 
         std::string asset_symbol;
         static int order_id;
+        int actual_order_id;
         Order(std::string ordertype , std::string asset_symbol , double price , int quantity );
 };
 
@@ -22,7 +24,7 @@ class OrderSimulator{
 
     public:
         Order reading_data();
-        void sorting_order_vector(); //price and timestamp priority
+        static bool sorting_order_vector(const Order &a , const Order &b); //price and timestamp priority
         void display();
         void create_order();
         void delete_order(); //partial or full deletion
