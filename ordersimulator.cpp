@@ -44,7 +44,7 @@ void OrderSimulator::create_order(){
 
 }
 
-bool OrderSimulator::sorting_order_vector(const Order &a , const Order &b){
+bool OrderSimulator::sorting_buy_order_vector(const Order &a , const Order &b){
     //this needs correction 
    if(a.price != b.price){
        return a.price > b.price;
@@ -53,17 +53,61 @@ bool OrderSimulator::sorting_order_vector(const Order &a , const Order &b){
   
 }
 
+bool OrderSimulator::sorting_sell_order_vector(const Order &a , const Order &b){
+    if (a.price != b.price){
+        return a.price < b.price;
+    }
+
+    return a.timestamp < b.timestamp;
+}
+
 void OrderSimulator::display(){
-    std::cout << "BUY ORDERS";
-    std::sort(BuyOrder.begin() , BuyOrder.end() , sorting_order_vector);
-    std::cout << "Orders sorted";
-    std::cout << BuyOrder.size();
-    for(int x = 0 ; x < BuyOrder.size() ; x++){
-        Order xx = BuyOrder[x];
+    std::cout << "\nBUY ORDERS";
+    std::sort(BuyOrder.begin() , BuyOrder.end() , sorting_buy_order_vector);
+    for(Order xx : BuyOrder){
         std::tm *local = std::localtime(&xx.timestamp);
         char buf[32];
         std::strftime(buf , sizeof(buf) , "%Y-%m-%d %H:%M:%S" , local);
         
-        std::cout << "\nId : " << xx.actual_order_id << " Symbol : " << xx.asset_symbol << " Price : " << xx.price << " Quantity : " << xx.quantity << "Timestamp : " << buf;
+        std::cout << "\nId : " << xx.actual_order_id << " Symbol : " << xx.asset_symbol << " Price : " << xx.price << " Quantity : " << xx.quantity << " Timestamp : " << buf;
     }
+
+    std::cout << "\nSELL ORDERS"; 
+    std::sort(SellOrder.begin() , SellOrder.end() , sorting_sell_order_vector);
+    for(Order xx : SellOrder){
+        std::tm *local = std::localtime(&xx.timestamp);
+        char buf[32];
+        std::strftime(buf , sizeof(buf) , "%Y-%m-%d %H:%M:%S" , local);
+        std::cout << "\nId : " << xx.actual_order_id << " Symbol : " << xx.asset_symbol << " Price : " << xx.price << " Quantity : " << xx.quantity << " Timestamp : " << buf;
+    }
+    
 }
+
+void OrderSimulator::order_matching(){
+    //i have to check the logic for order execution and add transaction logic too
+    std::sort(BuyOrder.begin() , BuyOrder.end() , sorting_buy_order_vector);
+    std::sort(SellOrder.begin() , SellOrder.end() , sorting_sell_order_vector);
+    for(Order &b : BuyOrder){
+        for(Order &s : SellOrder){
+            if(b.price == s.price && b.quantity == s.quantity){
+                b.quantity = 0; s.quantity = 0;
+                std::erase_if(BuyOrder , [](const Order &b){return b.quantity == 0;});
+                std::erase_if(SellOrder , [](const Order &s){return s.quantity == 0;});
+            }
+
+            else if(b.price == s.price && b.quantity > s.quantity){
+                b.quantity -= s.quantity; s.quantity = 0; 
+                std::erase_if(SellOrder , [](const Order &s){return s.quantity == 0;});
+            }
+
+            else if(b.price == s.price && b.quantity < s.quantity){
+                s.quantity -= b.quantity; b.quantity = 0;
+                std::erase_if(BuyOrder , [](const Order &b){return b.quantity == 0;}); 
+            }
+        }
+    } 
+    
+}
+
+
+

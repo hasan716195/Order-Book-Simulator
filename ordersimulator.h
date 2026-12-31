@@ -24,10 +24,11 @@ class OrderSimulator{
 
     public:
         Order reading_data();
-        static bool sorting_order_vector(const Order &a , const Order &b); //price and timestamp priority
+        static bool sorting_buy_order_vector(const Order &a , const Order &b); //price and timestamp priority
+        static bool sorting_sell_order_vector(const Order &a , const Order &b);
         void display();
         void create_order();
-        void delete_order(); //partial or full deletion
+        void delete_order(Order a , Order b); //partial or full deletion
         void order_matching();
 };
 
